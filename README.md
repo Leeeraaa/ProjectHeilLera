@@ -32,3 +32,8 @@ java -jar target/project-heil-lera-1.0.0.jar Казань Москва 2026-12-1
 
 - Apache Commons CSV 1.14.1 — разбор каталога. Maven также подключает транзитивные Commons IO и Commons Codec.
 - Maven Compiler Plugin и Maven Shade Plugin используются при сборке.
+
+## Практические работы 4 и 5
+
+[AirBooking — графический интерфейс, 54 теста JUnit 5 и Dockerfile](AirBooking/README.md)
+
