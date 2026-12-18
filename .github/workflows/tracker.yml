@@ -1,0 +1,37 @@
+name: Time Tracker Docker
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'time-tracker-project/**'
+      - '.github/workflows/tracker.yml'
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image and run JUnit 5
+        run: docker build --progress=plain -t tracker:demo ./time-tracker-project
+      - name: Create task and record time
+        shell: bash
+        run: |
+          set -eo pipefail
+          docker volume create tracker-data
+          printf '1\nЗащита\n3\n1\n0\n' | docker run --rm -i -v tracker-data:/app/data tracker:demo | tee first.log
+          grep -F 'Создана задача №1: Защита' first.log
+          grep -F 'Учёт времени начат.' first.log
+          sleep 3
+      - name: Restore task in a new container and show daily report
+        shell: bash
+        run: |
+          set -eo pipefail
+          printf '2\n4\n5\n\n0\n' | docker run --rm -i -v tracker-data:/app/data tracker:demo | tee second.log
+          grep -F '1. Защита' second.log
+          grep -F 'Учёт остановлен.' second.log
+          grep -F -- '- Защита:' second.log
+          grep -F 'Работа завершена.' second.log
